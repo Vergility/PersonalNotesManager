@@ -1,0 +1,153 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Менеджер заметок</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 700px;
+            margin: 40px auto;
+            padding: 20px;
+            background-color: #f8f9fa;
+        }
+
+        .container {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+
+        textarea {
+            height: 100px;
+            resize: vertical;
+        }
+
+        button {
+            width: 100%;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            padding: 12px;
+            font-size: 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+            button:hover {
+                background-color: #218838;
+            }
+
+        .note-card {
+            background: #fff;
+            border-left: 5px solid #28a745;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+            .note-card h3 {
+                margin: 0 0 10px 0;
+                color: #007bff;
+            }
+
+            .note-card p {
+                margin: 0;
+                color: #555;
+            }
+
+            .note-card small {
+                color: #999;
+                display: block;
+                margin-top: 10px;
+            }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>📝 Мои заметки</h1>
+
+        <div class="form-group">
+            <input type="text" id="title" placeholder="Введите заголовок заметки...">
+            <textarea id="desc" placeholder="Введите текст заметки..."></textarea>
+            <button onclick="addNote()">Сохранить заметку</button>
+        </div>
+
+        <div id="notesList">
+        </div>
+    </div>
+
+    <script>
+    async function loadNotes() {
+        try {
+            const response = await fetch('/api/Notes');
+            const notes = await response.json();
+            const listElement = document.getElementById('notesList');
+
+            listElement.innerHTML = notes.map(note => `
+                <div class="note-card">
+                    <h3>${note.title}</h3>
+                    <p>${note.description}</p>
+                    <small>Создано: ${new Date(note.createdAt).toLocaleString()}</small>
+                </div>
+            `).join('');
+        } catch (error) {
+            console.error('Ошибка при загрузке:', error);
+        }
+    }
+    async function addNote() {
+        const titleInput = document.getElementById('title');
+        const descInput = document.getElementById('desc');
+
+        if (!titleInput.value) {
+            alert('Пожалуйста, введите заголовок');
+            return;
+        }
+
+        const newNote = {
+            title: titleInput.value,
+            description: descInput.value
+        };
+
+        try {
+            await fetch('/api/Notes', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(newNote)
+            });
+
+            titleInput.value = '';
+            descInput.value = '';
+            loadNotes();
+        } catch (error) {
+            alert('Ошибка при сохранении');
+        }
+    }
+
+    loadNotes();</script>
+
+</body>
+</html>
